@@ -57,3 +57,4 @@ export function formatDatabaseError(error: any): string {
       return dbError.message || `Database error (${errorCode})`;
   }
 }
+

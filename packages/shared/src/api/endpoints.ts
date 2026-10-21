@@ -24,3 +24,4 @@ export function buildTaskQueryParams(query?: PaginationQuery): string {
   const queryStr = params.toString();
   return queryStr ? `?${queryStr}` : '';
 }
+

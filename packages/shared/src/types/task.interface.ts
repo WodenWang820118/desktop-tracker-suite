@@ -47,3 +47,4 @@ export interface TaskFilter {
   search?: string;
   reminder?: boolean;
 }
+
