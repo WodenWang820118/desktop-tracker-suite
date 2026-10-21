@@ -1,0 +1,25 @@
+/* Theme Tokens & Variables for Desktop Tracker Suite */
+
+/* Unified Tailwind v4 dark mode variant supporting both .dark and .app-dark */
+@variant dark (&:where(.dark, .app-dark, .dark *, .app-dark *));
+
+/* Native CSS variables for theme flexibility */
+:root {
+  --tracker-color-primary: 37 99 235; /* blue-600 */
+  --tracker-color-primary-hover: 29 78 216; /* blue-700 */
+  --tracker-color-success: 22 163 74; /* green-600 */
+  --tracker-color-danger: 220 38 38; /* red-600 */
+  --tracker-font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* Base body and color-scheme configuration */
+html {
+  font-family: var(--tracker-font-sans);
+}
+
+.dark,
+.app-dark {
+  color-scheme: dark;
+}

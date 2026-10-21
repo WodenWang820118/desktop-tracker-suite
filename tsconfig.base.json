@@ -15,7 +15,10 @@
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "paths": {
-      "@task-domain": ["./libs/task-domain/src/index.ts"]
+      "@task-domain": ["./libs/task-domain/src/index.ts"],
+      "@shared": ["./packages/shared/src/index.ts"],
+      "@shared/*": ["./packages/shared/src/*"],
+      "@ui-styles/*": ["./packages/ui-styles/*"]
     }
   },
   "exclude": ["node_modules", "tmp"]

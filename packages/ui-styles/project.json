@@ -1,0 +1,7 @@
+{
+  "name": "ui-styles",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/ui-styles",
+  "projectType": "library",
+  "tags": ["ui", "styles", "shared"]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "@workspace/ui-styles",
+  "version": "2.0.2",
+  "private": true,
+  "style": "index.css",
+  "main": "index.css"
+}
