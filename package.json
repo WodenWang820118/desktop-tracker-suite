@@ -51,7 +51,6 @@
     "desktop:grid:verify:one": "bun x nx run tauri-shell:grid-verify-one",
     "desktop:grid:verify": "bun x nx run tauri-shell:grid-verify",
     "desktop:grid:package:one": "bun x nx run tauri-shell:grid-package-one",
-    "desktop:measure-baseline": "node tools/feasibility/measure-desktop-baseline.ts",
     "desktop:measure-spring-native": "node tools/feasibility/measure-desktop-spring-native.ts",
     "desktop:measure-package": "node tools/feasibility/measure-tauri-package.ts nest",
     "desktop:measure-package:express-sidecar": "node tools/feasibility/measure-tauri-package.ts express",

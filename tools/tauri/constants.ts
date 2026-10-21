@@ -8,13 +8,6 @@ export const TAURI_SRC_TAURI_ROOT = join(TAURI_PROJECT_ROOT, 'src-tauri');
 export const TAURI_BINARIES_DIR = join(TAURI_SRC_TAURI_ROOT, 'binaries');
 export const DIST_ROOT = join(WORKSPACE_ROOT, 'dist');
 
-// ---- Legacy (resource-mode) Tauri dist paths ----
-export const TAURI_DIST_ROOT = join(DIST_ROOT, 'tauri-shell');
-export const TAURI_RESOURCE_ROOT = join(TAURI_DIST_ROOT, 'resources');
-export const BACKEND_RUNTIME_DIR = join(TAURI_RESOURCE_ROOT, 'backend-runtime');
-export const NODE_RUNTIME_DIR = join(TAURI_RESOURCE_ROOT, 'nodejs');
-export const TAURI_METADATA_DIR = join(TAURI_RESOURCE_ROOT, 'metadata');
-
 // ---- Nest sidecar dist paths ----
 export const TAURI_NEST_SIDECAR_DIST_ROOT = join(
   DIST_ROOT,

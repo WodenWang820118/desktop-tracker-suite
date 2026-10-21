@@ -33,12 +33,6 @@ import {
   TAURI_BINARIES_DIR,
 } from './constants.ts';
 
-// Re-export Node.js runtime download helpers.
-export {
-  ensureNodeBinaryDownloaded,
-  getPackagedNodeExecutablePath,
-} from './node-runtime.ts';
-
 // Re-export stale-process detection and cleanup.
 export { stopStaleTauriBackendProcesses } from './process-cleanup.ts';
 
