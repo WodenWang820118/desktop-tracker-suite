@@ -4,7 +4,7 @@ import type {
   CreateTaskDto,
   PaginatedResponse,
   PaginationQuery,
-} from '@task-domain';
+} from '@shared';
 import { environment } from '../config/environment';
 
 const http = axios.create({

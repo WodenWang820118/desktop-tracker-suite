@@ -3,13 +3,7 @@ import { ref, computed, onMounted, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { taskService } from '../../services/task.service';
 import TaskItem from './TaskItem.vue';
-import InputText from 'primevue/inputtext';
-import Button from 'primevue/button';
-import IconField from 'primevue/iconfield';
-import InputIcon from 'primevue/inputicon';
-import Paginator from 'primevue/paginator';
-import type { Task } from '@task-domain';
-import type { PageState } from 'primevue/paginator';
+import type { Task } from '@shared';
 
 const tasks = ref<Task[]>([]);
 const loading = ref(false);
@@ -20,6 +14,32 @@ const first = ref(0);
 const rows = ref(10);
 const totalRecords = ref(0);
 const currentPage = computed(() => Math.floor(first.value / rows.value) + 1);
+const totalPages = computed(() =>
+  Math.max(1, Math.ceil(totalRecords.value / rows.value)),
+);
+
+const startRecord = computed(() =>
+  totalRecords.value === 0 ? 0 : first.value + 1,
+);
+const endRecord = computed(() =>
+  Math.min(first.value + rows.value, totalRecords.value),
+);
+
+const pages = computed(() => {
+  const total = totalPages.value;
+  const current = currentPage.value;
+  const maxVisible = 5;
+  const result: number[] = [];
+  let start = Math.max(1, current - Math.floor(maxVisible / 2));
+  let end = Math.min(total, start + maxVisible - 1);
+  if (end - start + 1 < maxVisible) {
+    start = Math.max(1, end - maxVisible + 1);
+  }
+  for (let i = start; i <= end; i++) {
+    result.push(i);
+  }
+  return result;
+});
 
 // Search state
 const searchQuery = ref('');
@@ -49,15 +69,14 @@ const loadTasks = async () => {
 const onSearchChange = () => {
   clearTimeout(searchTimeout);
   searchTimeout = setTimeout(() => {
-    currentPage.value === 1;
     first.value = 0;
     loadTasks();
   }, 300);
 };
 
-const onPageChange = (event: PageState) => {
-  first.value = event.first;
-  rows.value = event.rows;
+const goToPage = (page: number) => {
+  if (page < 1 || page > totalPages.value || page === currentPage.value) return;
+  first.value = (page - 1) * rows.value;
   loadTasks();
 };
 
@@ -81,18 +100,45 @@ watch(searchQuery, onSearchChange);
         Your Tasks
       </h2>
       <div class="flex items-center gap-2 w-full md:w-auto">
-        <span class="relative flex-1 md:flex-none">
-          <IconField>
-            <InputIcon class="pi pi-search" />
-            <InputText
-              v-model="searchQuery"
-              placeholder="Search tasks..."
-              class="w-full"
+        <div class="relative flex-1 md:flex-none">
+          <div
+            class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+          <input
+            v-model="searchQuery"
+            placeholder="Search tasks..."
+            class="tracker-input pl-9 w-full md:w-64"
+          />
+        </div>
+        <RouterLink to="/add-task" class="tracker-btn tracker-btn-success">
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 4v16m8-8H4"
             />
-          </IconField>
-        </span>
-        <RouterLink to="/add-task">
-          <Button label="Add Task" icon="pi pi-plus" severity="success" />
+          </svg>
+          <span>Add Task</span>
         </RouterLink>
       </div>
     </div>
@@ -134,14 +180,45 @@ watch(searchQuery, onSearchChange);
       />
     </div>
 
-    <div v-if="!loading && tasks.length > 0" class="mt-6">
-      <Paginator
-        :first="first"
-        :rows="rows"
-        :totalRecords="totalRecords"
-        :rowsPerPageOptions="[5, 10, 20, 50]"
-        @page="onPageChange"
-      />
+    <div
+      v-if="!loading && totalRecords > 0"
+      class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 py-3 border-t border-gray-200 dark:border-slate-800"
+    >
+      <div class="text-sm text-gray-600 dark:text-slate-400">
+        Showing {{ startRecord }} to {{ endRecord }} of {{ totalRecords }} tasks
+      </div>
+      <div class="tracker-pagination">
+        <button
+          type="button"
+          class="tracker-pagination-btn"
+          :disabled="currentPage <= 1"
+          @click="goToPage(currentPage - 1)"
+          aria-label="Previous page"
+        >
+          &laquo;
+        </button>
+        <button
+          v-for="p in pages"
+          :key="p"
+          type="button"
+          :class="[
+            'tracker-pagination-btn',
+            p === currentPage ? 'active' : '',
+          ]"
+          @click="goToPage(p)"
+        >
+          {{ p }}
+        </button>
+        <button
+          type="button"
+          class="tracker-pagination-btn"
+          :disabled="currentPage >= totalPages"
+          @click="goToPage(currentPage + 1)"
+          aria-label="Next page"
+        >
+          &raquo;
+        </button>
+      </div>
     </div>
   </div>
 </template>

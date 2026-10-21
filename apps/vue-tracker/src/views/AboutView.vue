@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// About View
+import { APP_VERSION } from '@shared';
 </script>
 
 <template>
@@ -14,7 +14,7 @@
       >
         <p class="text-gray-700 dark:text-slate-300">
           Task Tracker is a modern, feature-rich task management application
-          built with Vue 3, PrimeVue, and integrated into an Nx monorepo
+          built with Vue 3, Tailwind CSS, and integrated into an Nx monorepo
           workspace.
         </p>
 
@@ -47,7 +47,7 @@
           >
             <li>Vue 3 with Composition API</li>
             <li>TypeScript</li>
-            <li>PrimeVue UI Components</li>
+            <li>Tailwind CSS for styling</li>
             <li>Vite for fast development</li>
             <li>Nx for monorepo management</li>
             <li>Axios for HTTP requests</li>
@@ -56,7 +56,7 @@
 
         <div class="border-t border-gray-200 dark:border-slate-700 pt-4">
           <p class="text-sm text-gray-600 dark:text-slate-400">
-            Version 1.0.0 | Built with ❤️ using Vue 3
+            Version {{ APP_VERSION }} | Built with ❤️ using Vue 3
           </p>
         </div>
       </div>

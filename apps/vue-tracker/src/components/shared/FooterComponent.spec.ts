@@ -10,7 +10,7 @@ describe('FooterComponent', () => {
 
     expect(wrapper.text()).toContain(currentYear);
     expect(wrapper.text()).toContain(
-      'Task Tracker. Built with Vue 3 and PrimeVue.',
+      'Task Tracker. Built with Vue 3 and Tailwind CSS.',
     );
   });
 });

@@ -9,7 +9,7 @@
     <div class="max-w-5xl mx-auto px-4 text-center">
       <p class="text-gray-600 dark:text-slate-400 text-sm">
         &copy; {{ new Date().getFullYear() }} Task Tracker. Built with Vue 3 and
-        PrimeVue.
+        Tailwind CSS.
       </p>
     </div>
   </footer>

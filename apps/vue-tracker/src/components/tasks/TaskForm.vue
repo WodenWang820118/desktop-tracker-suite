@@ -2,17 +2,13 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { v4 as uuidv4 } from 'uuid';
-import Button from 'primevue/button';
-import InputText from 'primevue/inputtext';
-import DatePicker from 'primevue/datepicker';
-import Checkbox from 'primevue/checkbox';
 import { taskService } from '../../services/task.service';
-import type { CreateTaskDto } from '@task-domain';
+import type { CreateTaskDto } from '@shared';
 
 const router = useRouter();
 
 const taskText = ref('');
-const taskDate = ref<Date>(new Date());
+const taskDate = ref(new Date().toISOString().substring(0, 10));
 const taskReminder = ref(false);
 
 const cancelAddTask = () => {
@@ -28,40 +24,16 @@ const onSubmit = async () => {
   const newTask: CreateTaskDto = {
     id: uuidv4(),
     text: taskText.value,
-    day:
-      taskDate.value instanceof Date
-        ? taskDate.value.toISOString()
-        : taskDate.value,
+    day: new Date(taskDate.value).toISOString(),
     reminder: taskReminder.value,
   };
 
-  console.log('Submitting task:', newTask);
-  console.log(
-    'API URL:',
-    import.meta.env.VITE_TASK_API_URL || 'http://localhost:3000/tasks',
-  );
-
   try {
-    const result = await taskService.addTask(newTask);
-    console.log('Task added successfully:', result);
+    await taskService.addTask(newTask);
     router.push('/');
   } catch (error: any) {
-    console.error('Failed to add task - Full error:', error);
-    console.error('Error message:', error.message);
-    console.error('Error response:', error.response?.data);
-    console.error('Error status:', error.response?.status);
-    console.error('Error config:', error.config);
-
-    let errorMessage = 'Failed to add task. ';
-    if (error.response) {
-      errorMessage += `Server responded with status ${error.response.status}: ${JSON.stringify(error.response.data)}`;
-    } else if (error.request) {
-      errorMessage += `No response received from server. Please check if the backend is running on ${import.meta.env.VITE_TASK_API_URL || 'http://localhost:3000/tasks'}`;
-    } else {
-      errorMessage += `Error: ${error.message}`;
-    }
-
-    alert(errorMessage);
+    console.error('Failed to add task:', error);
+    alert('Failed to add task. Please try again.');
   }
 };
 </script>
@@ -84,13 +56,13 @@ const onSubmit = async () => {
         >
           Task Description
         </label>
-        <InputText
+        <input
           id="text"
           v-model="taskText"
           type="text"
           placeholder="Enter task description"
           data-test-id="input-task"
-          class="w-full"
+          class="tracker-input w-full"
         />
       </div>
 
@@ -102,26 +74,24 @@ const onSubmit = async () => {
         >
           Due Date
         </label>
-        <DatePicker
+        <input
           id="date"
           v-model="taskDate"
-          :showIcon="true"
-          appendTo="body"
-          class="w-full"
-          showTime
-          hourFormat="12"
+          type="date"
+          data-test-id="input-date"
+          class="tracker-input w-full"
         />
       </div>
 
       <div
         class="form-field flex items-center gap-3 p-4 bg-gray-50 dark:bg-slate-800 rounded-lg"
       >
-        <Checkbox
+        <input
           id="reminder"
+          type="checkbox"
           v-model="taskReminder"
-          :binary="true"
           data-test-id="input-reminder"
-          class="w-5 h-5"
+          class="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 cursor-pointer"
         />
         <label
           for="reminder"
@@ -133,25 +103,36 @@ const onSubmit = async () => {
       </div>
 
       <div class="flex gap-4 pt-4">
-        <Button
-          class="flex-1"
+        <button
+          type="button"
+          class="tracker-btn tracker-btn-secondary flex-1"
           data-test-id="input-cancel-task"
-          label="Cancel"
           id="cancelButton"
           @click="cancelAddTask"
-          severity="secondary"
-          outlined
-          type="button"
-        />
-        <Button
-          class="flex-1"
-          data-test-id="input-save-task"
-          label="Save Task"
-          id="submitButton"
+        >
+          Cancel
+        </button>
+        <button
           type="submit"
-          severity="success"
-          icon="pi pi-check"
-        />
+          class="tracker-btn tracker-btn-success flex-1"
+          data-test-id="input-save-task"
+          id="submitButton"
+        >
+          <svg
+            class="w-4 h-4 mr-1 inline-block"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M5 13l4 4L19 7"
+            />
+          </svg>
+          Save Task
+        </button>
       </div>
     </form>
   </div>

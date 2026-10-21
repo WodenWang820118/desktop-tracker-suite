@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
-import PrimeVue from 'primevue/config';
-import Lara from '@primevue/themes/lara';
 
 import HeaderComponent from './HeaderComponent.vue';
 
@@ -36,20 +34,7 @@ async function mountHeader() {
 
   return mount(HeaderComponent, {
     global: {
-      plugins: [
-        router,
-        [
-          PrimeVue,
-          {
-            theme: {
-              preset: Lara,
-              options: {
-                darkModeSelector: '.dark',
-              },
-            },
-          },
-        ],
-      ],
+      plugins: [router],
     },
   });
 }
@@ -84,7 +69,7 @@ describe('HeaderComponent', () => {
 
   it('calls toggleTheme when the theme button is clicked', async () => {
     const wrapper = await mountHeader();
-    const button = wrapper.get('button[class*="p-button"]');
+    const button = wrapper.get('header button');
 
     await button.trigger('click');
 
