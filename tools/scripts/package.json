@@ -1,9 +1,0 @@
-{
-  "name": "@org/scripts",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "test": "node --test review/**/*.test.ts review/**/*.spec.ts review-gate/*.test.ts",
-    "typecheck": "bun check --no-script -p tsconfig.json --no-pretty && bun check --no-script -p tsconfig.spec.json --no-pretty"
-  }
-}
