@@ -79,7 +79,7 @@ export class TaskService {
   }
 
   addTask(task: Task): Observable<Task> {
-    return this.http.post<Task>(this.apiUrl, task, httpOptions).pipe(
+    return this.http.post<Task>(`${this.apiUrl}/create`, task, httpOptions).pipe(
       catchError((error) => {
         console.error('Task API Error:', formatDatabaseError(error));
         throw error;
