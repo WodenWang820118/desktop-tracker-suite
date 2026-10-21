@@ -1,30 +1,15 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { TaskService } from '../../../shared/services/task.service';
-import { Task } from '@task-domain';
-import { formatDatabaseError } from '../../../shared/utils/error-formatter';
-import { MessageService } from 'primeng/api';
+import { Task } from '@shared';
+import { formatDatabaseError } from '@shared';
 import { TaskItemComponent } from './task-item.component';
-import { InputTextModule } from 'primeng/inputtext';
-import { ButtonModule } from 'primeng/button';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { IconFieldModule } from 'primeng/iconfield';
-import { InputIconModule } from 'primeng/inputicon';
-import { PaginatorModule, PaginatorState } from 'primeng/paginator';
 import { debounceTime, Subject } from 'rxjs';
 
 @Component({
   selector: 'app-tasks',
-  imports: [
-    TaskItemComponent,
-    InputTextModule,
-    ButtonModule,
-    FormsModule,
-    RouterLink,
-    IconFieldModule,
-    InputIconModule,
-    PaginatorModule,
-  ],
+  imports: [TaskItemComponent, FormsModule, RouterLink],
   template: `
     <div class="px-1 md:px-2 lg:px-3">
       <div
@@ -34,20 +19,25 @@ import { debounceTime, Subject } from 'rxjs';
           Your Tasks
         </h2>
         <div class="flex items-center gap-2 w-full md:w-auto">
-          <span class="relative flex-1 md:flex-none">
-            <p-icon-field>
-              <p-inputicon class="pi pi-search" />
-              <input
-                pInputText
-                type="text"
-                [(ngModel)]="searchQuery"
-                (ngModelChange)="onSearchChange($event)"
-                placeholder="Search tasks..."
-              />
-            </p-icon-field>
-          </span>
-          <a [routerLink]="['/add-task']">
-            <p-button label="Add Task" icon="pi pi-plus" severity="success" />
+          <div class="relative flex-1 md:flex-none">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+            <input
+              type="text"
+              [(ngModel)]="searchQuery"
+              (ngModelChange)="onSearchChange($event)"
+              placeholder="Search tasks..."
+              class="tracker-input pl-9 w-full md:w-64"
+            />
+          </div>
+          <a [routerLink]="['/add-task']" class="tracker-btn tracker-btn-success">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Add Task</span>
           </a>
         </div>
       </div>
@@ -89,15 +79,40 @@ import { debounceTime, Subject } from 'rxjs';
         }
       </div>
 
-      @if (!loading() && tasks().length > 0) {
-        <div class="mt-6">
-          <p-paginator
-            [first]="first()"
-            [rows]="rows()"
-            [totalRecords]="totalRecords()"
-            [rowsPerPageOptions]="[5, 10, 20, 50]"
-            (onPageChange)="onPageChange($event)"
-          ></p-paginator>
+      @if (!loading() && totalRecords() > 0) {
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 py-3 border-t border-gray-200 dark:border-slate-800">
+          <div class="text-sm text-gray-600 dark:text-slate-400">
+            Showing {{ startRecord() }} to {{ endRecord() }} of {{ totalRecords() }} tasks
+          </div>
+          <div class="tracker-pagination">
+            <button
+              type="button"
+              class="tracker-pagination-btn"
+              [disabled]="currentPage() <= 1"
+              (click)="goToPage(currentPage() - 1)"
+              aria-label="Previous page"
+            >
+              &laquo;
+            </button>
+            @for (p of pages(); track p) {
+              <button
+                type="button"
+                [class]="'tracker-pagination-btn ' + (p === currentPage() ? 'active' : '')"
+                (click)="goToPage(p)"
+              >
+                {{ p }}
+              </button>
+            }
+            <button
+              type="button"
+              class="tracker-pagination-btn"
+              [disabled]="currentPage() >= totalPages()"
+              (click)="goToPage(currentPage() + 1)"
+              aria-label="Next page"
+            >
+              &raquo;
+            </button>
+          </div>
         </div>
       }
     </div>
@@ -110,27 +125,47 @@ export class TasksComponent {
   error = signal<string | null>(null);
 
   // Pagination state
-  first = signal(0); // First record index
-  rows = signal(10); // Records per page
+  first = signal(0);
+  rows = signal(10);
   totalRecords = signal(0);
   currentPage = signal(1);
+
+  totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.totalRecords() / this.rows())),
+  );
+  startRecord = computed(() =>
+    this.totalRecords() === 0 ? 0 : this.first() + 1,
+  );
+  endRecord = computed(() =>
+    Math.min(this.first() + this.rows(), this.totalRecords()),
+  );
+  pages = computed(() => {
+    const total = this.totalPages();
+    const current = this.currentPage();
+    const maxVisible = 5;
+    const result: number[] = [];
+    let start = Math.max(1, current - Math.floor(maxVisible / 2));
+    let end = Math.min(total, start + maxVisible - 1);
+    if (end - start + 1 < maxVisible) {
+      start = Math.max(1, end - maxVisible + 1);
+    }
+    for (let i = start; i <= end; i++) {
+      result.push(i);
+    }
+    return result;
+  });
 
   // Search state
   searchQuery = '';
   private readonly searchSubject = new Subject<string>();
 
-  constructor(
-    private taskService: TaskService,
-    private messageService: MessageService,
-  ) {
-    // Set up debounced search
-    this.searchSubject.pipe(debounceTime(300)).subscribe((query) => {
+  constructor(private readonly taskService: TaskService) {
+    this.searchSubject.pipe(debounceTime(300)).subscribe(() => {
       this.currentPage.set(1);
       this.first.set(0);
       this.loadTasks();
     });
 
-    // Initial load
     this.loadTasks();
   }
 
@@ -138,10 +173,12 @@ export class TasksComponent {
     this.searchSubject.next(query);
   }
 
-  onPageChange(event: PaginatorState): void {
-    this.first.set(event.first || 0);
-    this.rows.set(event.rows || 10);
-    this.currentPage.set(event.page ? event.page + 1 : 1);
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPages() || page === this.currentPage()) {
+      return;
+    }
+    this.currentPage.set(page);
+    this.first.set((page - 1) * this.rows());
     this.loadTasks();
   }
 
@@ -164,12 +201,6 @@ export class TasksComponent {
       error: (err) => {
         const errorMessage = formatDatabaseError(err);
         this.error.set(errorMessage);
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: errorMessage,
-          life: 5000,
-        });
         this.loading.set(false);
       },
     });

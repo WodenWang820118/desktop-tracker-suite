@@ -1,28 +1,21 @@
 import { afterNextRender, Component, inject } from '@angular/core';
-// Import symbols for components/directives used inside the deferrable view
-// without adding them to @Component.imports, so the compiler can lazy-load them.
 import { RouterOutlet } from '@angular/router';
 import { HeaderComponent } from './shared/components/header.component';
 import { FooterComponent } from './shared/components/footer.component';
 import { ConfirmDialogComponent } from './shared/components/confirm-dialog.component';
 import { ThemeService } from './shared/services/theme.service';
 import { DesktopUpdateService } from './shared/services/desktop-update.service';
-import { ToastModule } from 'primeng/toast';
+
 @Component({
   selector: 'app-root',
-  // Import components/directives used in the template. Since they're
-  // referenced exclusively inside the @defer block, Angular will split
-  // their dependencies into a separate chunk automatically.
   imports: [
     RouterOutlet,
     HeaderComponent,
     FooterComponent,
     ConfirmDialogComponent,
-    ToastModule,
   ],
   template: `
     @defer {
-      <p-toast position="top-right" />
       <div
         class="min-h-screen flex flex-col bg-gray-50 dark:bg-slate-950 app-shell"
       >

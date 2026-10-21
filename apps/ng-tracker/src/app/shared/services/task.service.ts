@@ -1,9 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { catchError, Observable } from 'rxjs';
-import { Task, PaginatedResponse, PaginationQuery } from '@task-domain';
+import {
+  Task,
+  PaginatedResponse,
+  PaginationQuery,
+  formatDatabaseError,
+} from '@shared';
 import { environment } from '../../../environments/environment';
-import { formatDatabaseError } from '../utils/error-formatter';
 
 function resolveTaskApiUrl(): string {
   // Desktop Tracker Suite passes desktop overrides via query string: index.html?taskApiUrl=http://localhost:5000/tasks
@@ -32,63 +36,54 @@ const httpOptions = {
   providedIn: 'root',
 })
 export class TaskService {
-  constructor(private readonly http: HttpClient) {}
+  private apiUrl = TASK_API_URL;
 
-  getTasks(params?: PaginationQuery): Observable<PaginatedResponse<Task>> {
-    let httpParams = new HttpParams();
+  constructor(private http: HttpClient) {}
 
-    if (params?.page) {
-      httpParams = httpParams.set('page', params.page.toString());
+  getTasks(
+    query?: PaginationQuery,
+  ): Observable<PaginatedResponse<Task>> {
+    let params = new HttpParams();
+
+    if (query?.page !== undefined) {
+      params = params.set('page', query.page.toString());
     }
-    if (params?.limit) {
-      httpParams = httpParams.set('limit', params.limit.toString());
+    if (query?.limit !== undefined) {
+      params = params.set('limit', query.limit.toString());
     }
-    if (params?.search) {
-      httpParams = httpParams.set('search', params.search);
+    if (query?.search) {
+      params = params.set('search', query.search);
     }
 
-    return this.http
-      .get<PaginatedResponse<Task>>(TASK_API_URL, { params: httpParams })
-      .pipe(
-        catchError((error) => {
-          console.error('Task API Error:', formatDatabaseError(error));
-          console.error('Full error details:', error);
-          throw error;
-        }),
-      );
+    return this.http.get<PaginatedResponse<Task>>(this.apiUrl, { params });
   }
 
   deleteTask(task: Task): Observable<Task> {
-    return this.http.delete<Task>(`${TASK_API_URL}/${task.id}`).pipe(
+    const url = `${this.apiUrl}/${task.id}`;
+    return this.http.delete<Task>(url).pipe(
       catchError((error) => {
-        console.error('Delete Task Error:', formatDatabaseError(error));
-        console.error('Full error details:', error);
-        return [];
+        console.error('Task API Error:', formatDatabaseError(error));
+        throw error;
       }),
     );
   }
 
   updateTaskReminder(task: Task): Observable<Task> {
-    return this.http
-      .put<Task>(`${TASK_API_URL}/${task.id}`, task, httpOptions)
-      .pipe(
-        catchError((error) => {
-          console.error('Update Task Error:', formatDatabaseError(error));
-          console.error('Full error details:', error);
-          return [];
-        }),
-      );
+    const url = `${this.apiUrl}/${task.id}`;
+    return this.http.put<Task>(url, task, httpOptions).pipe(
+      catchError((error) => {
+        console.error('Task API Error:', formatDatabaseError(error));
+        throw error;
+      }),
+    );
   }
 
   addTask(task: Task): Observable<Task> {
-    return this.http
-      .post<Task>(`${TASK_API_URL}/create`, task, httpOptions)
-      .pipe(
-        catchError((error) => {
-          console.error('Add Task Error:', formatDatabaseError(error));
-          console.error('Full error details:', error);
-          return [];
-        }),
-      );
+    return this.http.post<Task>(this.apiUrl, task, httpOptions).pipe(
+      catchError((error) => {
+        console.error('Task API Error:', formatDatabaseError(error));
+        throw error;
+      }),
+    );
   }
 }

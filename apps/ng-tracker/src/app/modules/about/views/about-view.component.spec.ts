@@ -1,5 +1,6 @@
 import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
+import { APP_VERSION } from '@shared';
 
 import { AboutViewComponent } from './about-view.component';
 
@@ -21,7 +22,7 @@ describe('AboutViewComponent', () => {
       '[data-test-id="home-page-link"]',
     ) as HTMLAnchorElement | null;
 
-    expect(element.textContent).toContain('Version 1.0.0');
+    expect(element.textContent).toContain(`Version ${APP_VERSION}`);
     expect(element.textContent).toContain(
       'A powerful and intuitive task management application',
     );

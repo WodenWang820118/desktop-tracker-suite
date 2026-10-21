@@ -1,11 +1,6 @@
-/* You can add global styles to this file, and also import other style files */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400&display=swap');
+/* Global styles for Angular Tracker */
 @import 'tailwindcss';
-@import 'primeicons/primeicons.css';
-@plugin "tailwindcss-primeui";
-
-/* Configure Tailwind v4 dark mode to use .app-dark class selector */
-@variant dark (.app-dark &);
+@import '../../../packages/ui-styles/index.css';
 
 /* Simple fade-in utility for deferred loading states */
 @keyframes fadeIn {
@@ -19,9 +14,4 @@
 
 .animate-fadeIn {
   animation: fadeIn 180ms ease-out forwards;
-}
-
-/* Hint browsers about color scheme when dark mode is active */
-.app-dark {
-  color-scheme: dark;
 }
