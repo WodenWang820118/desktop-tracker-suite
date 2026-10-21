@@ -1,3 +1,5 @@
+import { APP_VERSION } from '@shared';
+
 export const AboutView = () => {
   return (
     <div className="px-6 py-8 max-w-3xl mx-auto">
@@ -12,7 +14,7 @@ export const AboutView = () => {
           </h3>
           <p className="text-gray-600 dark:text-slate-300 leading-relaxed">
             Task Tracker is a modern task management application built with
-            React, TypeScript, and PrimeReact. It helps you organize your tasks,
+            React, TypeScript, and Tailwind CSS. It helps you organize your tasks,
             set reminders, and stay productive throughout your day.
           </p>
         </section>
@@ -38,7 +40,6 @@ export const AboutView = () => {
           <ul className="list-disc list-inside space-y-2 text-gray-600 dark:text-slate-300">
             <li>React 19 with TypeScript</li>
             <li>React Router for navigation</li>
-            <li>PrimeReact for UI components</li>
             <li>Tailwind CSS for styling</li>
             <li>Axios for API requests</li>
             <li>Vite for build tooling</li>
@@ -60,7 +61,7 @@ export const AboutView = () => {
 
         <section className="pt-4 border-t border-gray-200 dark:border-slate-700">
           <p className="text-sm text-gray-500 dark:text-slate-400">
-            Version 1.0.0 | &copy; {new Date().getFullYear()} Task Tracker
+            Version {APP_VERSION} | &copy; {new Date().getFullYear()} Task Tracker
           </p>
         </section>
       </div>

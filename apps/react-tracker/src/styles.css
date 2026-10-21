@@ -1,14 +1,5 @@
 @import 'tailwindcss';
-@import 'primereact/resources/primereact.min.css';
-@import 'primeicons/primeicons.css';
-
-/* Configure Tailwind v4 dark mode to use .dark class selector */
-@variant dark (.dark &);
-
-/* Hint browsers about color scheme when dark mode is active */
-.dark {
-  color-scheme: dark;
-}
+@import '../../../packages/ui-styles/index.css';
 
 html {
   -webkit-text-size-adjust: 100%;
@@ -32,10 +23,6 @@ html {
   scroll-behavior: smooth;
 }
 
-html.dark {
-  color-scheme: dark;
-}
-
 body {
   font-family: inherit;
   line-height: inherit;
@@ -47,12 +34,14 @@ body {
 .dark body {
   background-color: rgb(2 6 23); /* bg-slate-950 */
 }
+
 h1,
 h2,
 p,
 pre {
   margin: 0;
 }
+
 *,
 ::before,
 ::after {
@@ -61,15 +50,18 @@ pre {
   border-style: solid;
   border-color: currentColor;
 }
+
 h1,
 h2 {
   font-size: inherit;
   font-weight: inherit;
 }
+
 a {
   color: inherit;
   text-decoration: inherit;
 }
+
 pre {
   font-family:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',

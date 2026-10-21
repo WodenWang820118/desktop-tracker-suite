@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { PrimeReactProvider } from 'primereact/api';
 
 import { HeaderComponent } from './HeaderComponent';
 
@@ -20,11 +19,9 @@ vi.mock('../../hooks/useTheme', () => ({
 
 function renderHeader() {
   return render(
-    <PrimeReactProvider>
-      <MemoryRouter>
-        <HeaderComponent />
-      </MemoryRouter>
-    </PrimeReactProvider>,
+    <MemoryRouter>
+      <HeaderComponent />
+    </MemoryRouter>,
   );
 }
 

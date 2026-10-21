@@ -1,11 +1,9 @@
 import { Link } from 'react-router-dom';
-import { Button } from 'primereact/button';
 import { useTheme } from '../../hooks/useTheme';
 
 export const HeaderComponent = () => {
   const { theme, toggleTheme } = useTheme();
 
-  const themeIcon = theme === 'dark' ? 'pi pi-sun' : 'pi pi-moon';
   const themeLabel = theme === 'dark' ? 'Light' : 'Dark';
 
   return (
@@ -15,7 +13,9 @@ export const HeaderComponent = () => {
           to="/"
           className="flex items-center gap-2 font-semibold text-gray-800 dark:text-slate-100"
         >
-          <i className="pi pi-check-circle text-blue-600"></i>
+          <svg className="w-6 h-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
           <span>Task Tracker</span>
         </Link>
 
@@ -36,14 +36,22 @@ export const HeaderComponent = () => {
 
         <div className="flex-1"></div>
 
-        <Button
-          label={themeLabel}
-          icon={themeIcon}
+        <button
+          type="button"
           onClick={toggleTheme}
-          severity="secondary"
-          outlined
-          className="ml-2"
-        />
+          className="tracker-btn tracker-btn-secondary ml-2"
+        >
+          {theme === 'dark' ? (
+            <svg className="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+          ) : (
+            <svg className="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          )}
+          <span>{themeLabel}</span>
+        </button>
       </div>
     </header>
   );

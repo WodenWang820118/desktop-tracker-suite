@@ -4,7 +4,7 @@ export const FooterComponent = () => {
       <div className="max-w-5xl mx-auto px-4 text-center">
         <p className="text-gray-600 dark:text-slate-400 text-sm">
           &copy; {new Date().getFullYear()} Task Tracker. Built with React and
-          PrimeReact.
+          Tailwind CSS.
         </p>
       </div>
     </footer>
