@@ -6,12 +6,7 @@
   "tags": [],
   "targets": {
     "build": {
-      "executor": "@nx/vite:build",
-      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
-      "options": {
-        "outputPath": "dist/react-tracker"
-      },
       "configurations": {
         "development": {
           "mode": "development"
@@ -22,27 +17,14 @@
       }
     },
     "serve": {
-      "executor": "@nx/vite:dev-server",
       "defaultConfiguration": "development",
-      "options": {
-        "buildTarget": "react-tracker:build"
-      },
       "configurations": {
         "development": {
-          "buildTarget": "react-tracker:build:development",
-          "hmr": true
+          "mode": "development"
         },
         "production": {
-          "buildTarget": "react-tracker:build:production",
-          "hmr": false
+          "mode": "production"
         }
-      }
-    },
-    "test": {
-      "executor": "@nx/vitest:test",
-      "outputs": ["{options.reportsDirectory}"],
-      "options": {
-        "reportsDirectory": "../../coverage/react-tracker"
       }
     },
     "lint": {

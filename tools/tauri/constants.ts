@@ -65,7 +65,7 @@ export const NEST_DIST_DIR = join(DIST_ROOT, 'nest-backend');
 export const EXPRESS_DIST_DIR = join(DIST_ROOT, 'express-backend');
 
 // ---- Named constants ----
-export const NODE_VERSION = '24.11.1';
+export const NODE_VERSION = '26.15.1';
 export const DATABASE_FILE_NAME = 'database.sqlite3';
 export const LEGACY_TAURI_DATABASE_FILE_NAME = 'tasks.sqlite';
 export const SPRING_BACKEND_SIDECAR_NAME = 'spring-backend';

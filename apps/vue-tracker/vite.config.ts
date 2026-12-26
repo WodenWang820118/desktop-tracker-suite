@@ -1,15 +1,15 @@
 /// <reference types='vitest' />
 import { defineConfig } from 'vitest/config';
 import vue from '@vitejs/plugin-vue';
-import { nxCopyAssetsPlugin } from '@nx/vite/plugins/nx-copy-assets.plugin';
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
+import { nxReadySignal } from '@nx/vite/plugins/nx-ready-signal.plugin';
 import path from 'node:path';
 
-export default defineConfig(() => ({
+export default defineConfig(({ mode }) => ({
   base: './',
   root: path.resolve(__dirname),
   cacheDir: path.resolve(__dirname, '../../node_modules/.vite/vue-tracker'),
   resolve: {
+    tsconfigPaths: true,
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
@@ -17,6 +17,7 @@ export default defineConfig(() => ({
   server: {
     port: 4200,
     host: 'localhost',
+    hmr: mode !== 'production',
     proxy: {
       '/tasks': {
         target: 'http://localhost:3000',
@@ -28,11 +29,7 @@ export default defineConfig(() => ({
     port: 4300,
     host: 'localhost',
   },
-  plugins: [vue(), nxViteTsPaths(), nxCopyAssetsPlugin(['*.md'])],
-  // Uncomment this if you are using workers.
-  // worker: {
-  //  plugins: [ nxViteTsPaths() ],
-  // },
+  plugins: [vue(), nxReadySignal()],
   build: {
     outDir: '../../dist/vue-tracker',
     emptyOutDir: true,
@@ -49,7 +46,7 @@ export default defineConfig(() => ({
     include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     reporters: ['default'],
     coverage: {
-      reportsDirectory: path.resolve(__dirname, '../coverage/vue-tracker'),
+      reportsDirectory: path.resolve(__dirname, '../../coverage/vue-tracker'),
       provider: 'v8' as const,
     },
   },

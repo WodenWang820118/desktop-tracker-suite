@@ -1,23 +1,29 @@
-const { withNx } = require('@nx/rspack');
-const { composePlugins } = require('@nx/rspack');
+const { join } = require('node:path');
+const { NxAppRspackPlugin } = require('@nx/rspack/app-plugin');
 
-// Nx plugins for webpack.
-const config = composePlugins(
-  withNx({
-    optimization: true,
-    statsJson: true,
-  }),
-  (config) => {
-    config.node = {
-      __dirname: false,
-      __filename: false,
-    };
-
-    // Ensure we have proper source maps
-    config.devtool = 'source-map';
-
-    return config;
+module.exports = {
+  output: {
+    path: join(__dirname, '../../dist/express-backend'),
   },
-);
-
-module.exports = config;
+  // The packaged sidecar resolves files relative to the emitted bundle.
+  node: {
+    __dirname: false,
+    __filename: false,
+  },
+  plugins: [
+    new NxAppRspackPlugin({
+      target: 'node',
+      main: './src/main.ts',
+      tsConfig: './tsconfig.app.json',
+      assets: ['./src/assets'],
+      outputFileName: 'main.js',
+      outputHashing: 'none',
+      // Nest and TypeORM read class names at runtime, so the bundle stays unminified.
+      optimization: false,
+      sourceMap: 'source-map',
+      externalDependencies: 'all',
+      generatePackageJson: true,
+      typeCheckOptions: false,
+    }),
+  ],
+};

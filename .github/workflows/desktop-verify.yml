@@ -25,10 +25,10 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: 24.20.0
+          node-version: 26.15.1
 
       - name: Setup Bun
-        run: npm install -g bun@1.4.3-canary.20261019.1
+        run: npm install -g bun@1.5.0
 
       - name: Verify Node and Bun versions
         run: |
@@ -85,10 +85,10 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: 24.20.0
+          node-version: 26.15.1
 
       - name: Setup Bun
-        run: npm install -g bun@1.4.3-canary.20261019.1
+        run: npm install -g bun@1.5.0
 
       - name: Verify Node and Bun versions
         run: |

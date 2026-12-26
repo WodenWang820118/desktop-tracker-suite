@@ -244,7 +244,7 @@ test('buildNodeSidecarPackageJson adds pkg metadata and sqlite3 to the runtime p
       main: 'main.js',
       version: '0.0.1',
     },
-    packageManager: 'bun@1.4.3-canary.20261019.1',
+    packageManager: 'bun@1.5.0',
     sidecarName: 'nest-backend',
     sqliteVersion: '5.1.7',
   });
@@ -252,7 +252,7 @@ test('buildNodeSidecarPackageJson adds pkg metadata and sqlite3 to the runtime p
   assert.equal(packagedJson.bin, 'main.js');
   assert.equal(packagedJson.name, 'nest-backend');
   assert.equal(packagedJson.private, true);
-  assert.equal(packagedJson.packageManager, 'bun@1.4.3-canary.20261019.1');
+  assert.equal(packagedJson.packageManager, 'bun@1.5.0');
   assert.deepEqual(packagedJson.dependencies, {
     sqlite3: '5.1.7',
     typeorm: '0.3.28',
@@ -325,7 +325,7 @@ function buildCacheKeyInput(): NodeSidecarCacheKeyInput {
       bun_linker: 'hoisted',
       bun_production: 'true',
     },
-    packageManager: 'bun@1.4.3-canary.20261019.1',
+    packageManager: 'bun@1.5.0',
     packagedPackageJson: {
       bin: 'main.js',
       dependencies: {

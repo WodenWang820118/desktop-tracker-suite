@@ -93,6 +93,9 @@
       "defaultConfiguration": "development",
       "options": {
         "proxyConfig": "apps/ng-tracker/proxy.conf.json"
+      },
+      "readyWhen": {
+        "signal": true
       }
     },
     "extract-i18n": {

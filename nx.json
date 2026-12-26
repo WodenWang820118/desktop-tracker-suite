@@ -70,13 +70,22 @@
   },
   "plugins": [
     {
+      "plugin": "@nx/js/typescript",
+      "options": {
+        "typecheck": {
+          "targetName": "typecheck"
+        }
+      }
+    },
+    {
       "plugin": "@nx/vite/plugin",
       "options": {
         "buildTargetName": "build",
         "serveTargetName": "serve",
         "previewTargetName": "preview",
         "serveStaticTargetName": "serve-static"
-      }
+      },
+      "include": ["apps/react-tracker/**/*", "apps/vue-tracker/**/*"]
     },
     {
       "plugin": "@nx/vitest",
@@ -95,5 +104,8 @@
         "watchDepsTargetName": "watch-deps"
       }
     }
-  ]
+  ],
+  "affected": {
+    "legacy": true
+  }
 }

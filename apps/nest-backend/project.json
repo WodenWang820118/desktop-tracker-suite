@@ -6,31 +6,9 @@
   "tags": [],
   "targets": {
     "build": {
-      "executor": "@nx/rspack:rspack",
-      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
-      "options": {
-        "target": "node",
-        "compiler": "swc",
-        "outputPath": "dist/nest-backend",
-        "main": "apps/nest-backend/src/main.ts",
-        "tsConfig": "apps/nest-backend/tsconfig.app.json",
-        "generatePackageJson": true,
-        "rspackConfig": "apps/nest-backend/rspack.config.cjs",
-        "outputHashing": "none",
-        "outputFileName": "main.js",
-        "externalDependencies": "all",
-        "typeCheckOptions": false,
-        "assets": ["apps/nest-backend/src/assets"]
-      },
       "configurations": {
-        "development": {
-          "mode": "development"
-        },
-        "production": {
-          "mode": "production",
-          "sourceMap": false
-        }
+        "production": {}
       }
     },
     "serve": {

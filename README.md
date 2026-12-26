@@ -32,8 +32,8 @@ The workspace also keeps alternative browser and backend implementations for com
 
 ## Prerequisites
 
-- Node.js >=24.15.0
-- Bun 1.4.3-canary.20261019.1 (the workspace is pinned via `packageManager`; this canary includes `bun lint`, `bun fmt`, and `bun check`)
+- Node.js >=26.0.0
+- Bun 1.5.0 (the workspace is pinned via `packageManager`; Bun 1.5 provides the `bun lint`, `bun fmt`, and `bun check` commands the scripts use)
 - Rust >=1.90 for Tauri desktop builds
 - JDK 25+ and Maven if you work on the Spring backend
 
@@ -159,7 +159,7 @@ type-checks the plain TypeScript projects; the Vue Nx `typecheck` target uses
 ## Project Configuration
 
 - Monorepo: Nx
-- Package manager: Bun 1.4.3-canary.20261019.1
+- Package manager: Bun 1.5.0
 - Desktop shell: Tauri
 - Tauri v2: core/API 2.12.4, CLI 2.12.3, build crate 2.7.3, shell plugin 2.5.0, updater 2.14.0 (Rust and JavaScript)
 - Web build tools: Angular CLI, Vite, Rspack

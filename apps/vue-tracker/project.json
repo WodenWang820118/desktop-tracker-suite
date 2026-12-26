@@ -5,12 +5,7 @@
   "sourceRoot": "apps/vue-tracker/src",
   "targets": {
     "build": {
-      "executor": "@nx/vite:build",
-      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
-      "options": {
-        "outputPath": "dist/vue-tracker"
-      },
       "configurations": {
         "development": {
           "mode": "development"
@@ -21,27 +16,14 @@
       }
     },
     "serve": {
-      "executor": "@nx/vite:dev-server",
       "defaultConfiguration": "development",
-      "options": {
-        "buildTarget": "vue-tracker:build"
-      },
       "configurations": {
         "development": {
-          "buildTarget": "vue-tracker:build:development",
-          "hmr": true
+          "mode": "development"
         },
         "production": {
-          "buildTarget": "vue-tracker:build:production",
-          "hmr": false
+          "mode": "production"
         }
-      }
-    },
-    "test": {
-      "executor": "@nx/vitest:test",
-      "outputs": ["{options.reportsDirectory}"],
-      "options": {
-        "reportsDirectory": "../../coverage/vue-tracker"
       }
     },
     "lint": {
