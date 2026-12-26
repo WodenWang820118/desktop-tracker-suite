@@ -5,7 +5,7 @@ import { FooterComponent } from '../components/shared/FooterComponent';
 import { HomeView } from '../views/HomeView';
 import { AddTaskView } from '../views/AddTaskView';
 import { AboutView } from '../views/AboutView';
-import { ConfirmDialog } from 'primereact/confirmdialog';
+import { ConfirmDialog } from '../components/shared/ConfirmDialog';
 import { useTheme } from '../hooks/useTheme';
 
 export function App() {
@@ -22,8 +22,10 @@ export function App() {
       <main className="flex-1 max-w-5xl w-full mx-auto py-6">
         <Routes>
           <Route path="/" element={<HomeView />} />
+          <Route path="/index.html" element={<HomeView />} />
           <Route path="/add-task" element={<AddTaskView />} />
           <Route path="/about" element={<AboutView />} />
+          <Route path="*" element={<HomeView />} />
         </Routes>
       </main>
       <FooterComponent />
@@ -32,5 +34,3 @@ export function App() {
 }
 
 export default App;
-
-

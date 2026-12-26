@@ -1,17 +1,16 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { v4 as uuidv4 } from 'uuid';
-import { Button } from 'primereact/button';
-import { Calendar } from 'primereact/calendar';
-import { Checkbox } from 'primereact/checkbox';
 import { taskService } from '../../services/task.service';
-import type { Task } from '@task-domain';
+import type { Task } from '@shared';
 
 export const TaskForm = () => {
   const navigate = useNavigate();
 
   const [taskText, setTaskText] = useState('');
-  const [taskDate, setTaskDate] = useState<Date>(new Date());
+  const [taskDate, setTaskDate] = useState(() =>
+    new Date().toISOString().substring(0, 10),
+  );
   const [taskReminder, setTaskReminder] = useState(false);
 
   const cancelAddTask = () => {
@@ -29,7 +28,7 @@ export const TaskForm = () => {
     const newTask: Task = {
       id: uuidv4(),
       text: taskText,
-      day: taskDate.toISOString(),
+      day: new Date(taskDate).toISOString(),
       reminder: taskReminder,
     };
 
@@ -44,7 +43,9 @@ export const TaskForm = () => {
 
   return (
     <div className="px-6 py-8">
-      <h2 className="text-2xl font-bold text-gray-800 dark:text-slate-100 mb-6">Add New Task</h2>
+      <h2 className="text-2xl font-bold text-gray-800 dark:text-slate-100 mb-6">
+        Add New Task
+      </h2>
       <form
         onSubmit={onSubmit}
         data-test-id="add-task-form"
@@ -65,7 +66,7 @@ export const TaskForm = () => {
             type="text"
             placeholder="Enter task description"
             data-test-id="input-task"
-            className="p-inputtext p-component w-full"
+            className="tracker-input w-full"
           />
         </div>
 
@@ -77,24 +78,24 @@ export const TaskForm = () => {
           >
             Due Date
           </label>
-          <Calendar
+          <input
             id="date"
+            type="date"
             value={taskDate}
-            onChange={(e) => setTaskDate(e.value as Date)}
-            showIcon
-            className="w-full"
-            showTime
-            hourFormat="12"
+            onChange={(e) => setTaskDate(e.target.value)}
+            data-test-id="input-date"
+            className="tracker-input w-full"
           />
         </div>
 
         <div className="form-field flex items-center gap-3 p-4 bg-gray-50 dark:bg-slate-800 rounded-lg">
-          <Checkbox
-            inputId="reminder"
+          <input
+            type="checkbox"
+            id="reminder"
             checked={taskReminder}
-            onChange={(e) => setTaskReminder(e.checked ?? false)}
+            onChange={(e) => setTaskReminder(e.target.checked)}
             data-test-id="input-reminder"
-            className="w-5 h-5"
+            className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 cursor-pointer"
           />
           <label
             htmlFor="reminder"
@@ -106,25 +107,26 @@ export const TaskForm = () => {
         </div>
 
         <div className="flex gap-4 pt-4">
-          <Button
-            className="flex-1"
+          <button
+            type="button"
+            className="tracker-btn tracker-btn-secondary flex-1"
             data-test-id="input-cancel-task"
-            label="Cancel"
             id="cancelButton"
             onClick={cancelAddTask}
-            severity="secondary"
-            outlined
-            type="button"
-          />
-          <Button
-            className="flex-1"
-            data-test-id="input-save-task"
-            label="Save Task"
-            id="submitButton"
+          >
+            Cancel
+          </button>
+          <button
             type="submit"
-            severity="success"
-            icon="pi pi-check"
-          />
+            className="tracker-btn tracker-btn-success flex-1"
+            data-test-id="input-save-task"
+            id="submitButton"
+          >
+            <svg className="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+            </svg>
+            Save Task
+          </button>
         </div>
       </form>
     </div>

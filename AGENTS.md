@@ -49,7 +49,9 @@ it cannot read `.agents/skills`.
 - Load `.agents/workflows/verification.md` for browser-visible, desktop-visible,
   backend smoke, workspace verification, screenshots, or explicit QA evidence.
 - Load `.agents/workflows/tool-routing.md` when using or updating
-  Copilot/Gemini/Codex review paths or bridge files.
+  Copilot/Antigravity-Gemini/Codex review paths or bridge files.
+- Load `.agents/references/memory-practices.md` at phase boundaries during
+  large or huge tasks, before writing a session memory summary.
 
 Adding a new workflow file requires a matching load trigger in this file.
 
@@ -81,9 +83,9 @@ one-line edit:
 
 The primary agent must not self-approve its own plan, code, or tests.
 
-Pre-implementation gate commands: inspect with `pnpm review:status`, approve
-with `pnpm review:approve-pre-implementation -- --reviewer <id> --focus <area>
---summary "<summary>"`, and reset with `pnpm review:reset`.
+Pre-implementation gate commands: inspect with `bun run review:status`, approve
+with `bun run review:approve-pre-implementation -- --reviewer <id> --focus <area>
+--summary "<summary>"`, and reset with `bun run review:reset`.
 
 ## Task Size Summary
 
@@ -117,28 +119,119 @@ Full rules: `.agents/workflows/task-sizing.md`.
 - `pre-merge`: additional wrapper only; it does not replace implementation
   review or the pre-implementation gate.
 
-Use `pnpm review:plan`, `pnpm review:test`, and
-`pnpm review:implementation` unless the detailed workflow says a pinned
+Use `bun run review:plan`, `bun run review:test`, and
+`bun run review:implementation` unless the detailed workflow says a pinned
 provider is required.
 
 First-load routing rules that must stay inline:
 
 - Plan reviews prefer GitHub Copilot Claude Sonnet 4.6; fall back through the
   repo wrapper path when unavailable.
-- Implementation reviews normally start with Gemini Flash Preview
-  `gemini-3-flash-preview`.
+- Implementation reviews normally start with the Antigravity/Gemini 3.5 Flash High
+  reviewer `gemini-3.5-flash-high`.
 - Codex-first implementation or pre-merge routing is allowed only with an
   explicit small non-sensitive changed-file list that exactly matches the repo's
   current changed-file set and touches no review/governance, auth, secrets,
   filesystem, shell, network, or public-contract surface.
 - Escalate blocking findings, auth, secrets, filesystem, shell execution,
   network behavior, or public contracts to Copilot Claude.
-- Gemini scripted review throttling is `gemini-2.5-pro`: 38s start-to-start
-  with `35s -> 50s -> 75s` retry backoff; `gemini-3-flash-preview`: 22s
+- Gemini scripted review throttling is `gemini-3.5-flash-high`: 38s start-to-start
+  with `35s -> 50s -> 75s` retry backoff; `gemini-3.5-flash-high`: 22s
   start-to-start with `20s -> 30s` retry backoff.
 
 Full lifecycle: `.agents/workflows/review-lifecycle.md`.
 Tool details: `.agents/workflows/tool-routing.md`.
+
+## Sub-agent Delegation
+
+Task size determines delegation. Classify with `.agents/workflows/task-sizing.md`
+first, then apply the three-tier model below. Do not delegate blindly — size,
+domain fit, and cross-cutting risk all matter. This governs delegation
+strategy and sequencing, not whether delegation occurs. The
+orchestrator-only rule below is not optional.
+
+**The Main Thread is orchestrator-only for large and huge tasks.**
+It plans, gates, and integrates. No dedicated domain implementer sub-agents
+are defined for this multi-stack repo. For `small` tasks the main agent
+handles implementation directly under the unknown-domain exception. For
+`large` or `huge` tasks, Tier 3 phase decomposition is required.
+
+### Tier 1: Main Agent Direct (tiny tasks)
+
+**Rule**: the main agent executes directly. Do NOT delegate.
+
+- `tiny` tasks: typo, formatting-only, mechanical one-line change.
+- Non-domain tasks of any size that require whole-workspace understanding:
+  workspace config (`nx.json`, `pnpm-workspace.yaml`), CI/CD, Docker/compose,
+  root-level docs, workflow files, bridge files.
+- Simple scoped reads (inspecting ≤2 files to answer a factual question).
+
+**Rationale**: round-trip overhead exceeds work; no context-isolation benefit;
+these tasks need the main agent's full workspace awareness.
+
+### Tier 2: Domain Sub-agent (small–medium, single-domain)
+
+No dedicated domain implementer sub-agents are currently defined for this
+multi-stack repo. All implementation work falls under the unknown-domain
+exception in the Context Hygiene Rule below — the main agent handles it
+directly for `small` tasks across Angular, React, Vue, NestJS, Express,
+Spring Boot, and Tauri stacks.
+
+#### Read-only Exploration & Investigation
+
+Use read-only sub-agents to protect the Main Thread context from code-heavy
+exploration.
+
+| Purpose                             | Sub-agent / role    | When to use                                                                                                                     |
+| ----------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Initial broad codebase mapping      | `codebase-mapper`   | Before implementation when affected files, Nx project boundaries, or cross-project impact are unclear                           |
+| Focused mid-task code investigation | `code-investigator` | During planning, implementation, debugging, or review when detailed code reading, call-chain tracing, or impact analysis needed |
+
+**`codebase-mapper`**: Use before implementation when the Main Thread needs a
+broad map of affected projects, files, symbols, dependency paths, and test
+gaps. It must not edit files.
+
+**`code-investigator`**: Use when the Main Thread needs focused code reading
+during the task. It must not edit files, approve gates, or implement changes.
+
+See `.agents/references/agent-roles.md` for the role → platform mapping for
+both `codebase-mapper` and `code-investigator`.
+
+#### Context Hygiene Rule
+
+The Main Thread must not perform deep read-heavy exploration itself when the
+question can be delegated to `codebase-mapper` or `code-investigator`.
+
+For non-trivial tasks, if the Main Thread needs to inspect more than roughly
+three implementation files just to understand the code path, it must delegate
+that investigation first and continue orchestration from the returned summary.
+
+**Special case — unknown domain**: all apps and libs in this multi-stack repo
+are handled directly by the main agent for `small` tasks. Do not force-fit
+into a domain sub-agent.
+
+### Tier 3: Main Agent Orchestrates (large+, cross-cutting)
+
+**Rule**: the main agent plans and coordinates; sub-agents execute isolated
+slices.
+
+- `large` or `huge` tasks: break into phases per
+  `.agents/workflows/phased-workflow.md`.
+- Cross-project changes (e.g., backend + frontend together): phase-decompose
+  and integrate the slices.
+- Any task touching 2+ technology stacks: each stack gets its own
+  implementation phase.
+
+The main agent owns the plan, phase gating, integration verification, and final
+handoff. Sub-agents own focused implementation within their slice.
+
+### Review Sub-agents (always via main agent)
+
+Review checkpoints delegate to `architecture-reviewer`, `test-reviewer`,
+`security-reviewer`, or `ux-reviewer` as specified by
+`.agents/workflows/review-lifecycle.md`. The main agent must never self-approve
+its own plan, code, or tests — always use a second reviewer for non-trivial
+work.
 
 ## Phase Safeguards
 
@@ -164,16 +257,36 @@ Phase 3.5 refactor triggers that must stay inline:
 
 Full phase rules: `.agents/workflows/phased-workflow.md`.
 
+## Visual Verification
+
+Use `proofshot` only when the task is browser-verifiable and one of these is true:
+
+- the user explicitly asks for `proofshot`
+- the user asks for screenshots, video proof, browser proof, or visual proof
+- `qa-verification` chooses the browser path because human-reviewable artifacts would materially reduce risk
+
+Expected repo workflow:
+
+1. `pnpm proofshot:check`
+2. `pnpm proofshot:start:web -- --description "<flow>"`
+3. drive the browser with `proofshot exec ...` or compatible browser commands
+4. `pnpm proofshot:stop`
+5. review local `proofshot-artifacts/` with GitHub Copilot Claude using the dedicated proofshot review prompt
+
+`proofshot` is for `ng-tracker` UI flows only. Do not route backend-only, server-only, or non-browser library tasks through it.
+
 ## Repo-Specific Context
 
 - Repo topology: `.agents/references/repo-map.md`.
 - Verification targets: `.agents/references/verification-targets.md`.
+- Memory practices for context window management:
+  `.agents/references/memory-practices.md`.
 - Stack conventions for Angular, React, Vue, NestJS, Express, Java, or Tauri:
   `.agents/stack-conventions.md`.
 
 ## Nx Rules
 
-- Prefer `pnpm nx ...` and Nx targets over underlying tools.
+- Prefer `bun nx ...` and Nx targets over underlying tools.
 - Load `nx-workspace` before Nx exploration, target discovery, or workspace
   debugging.
 - Load `nx-generate` before scaffolding, setup, or generator work.
@@ -186,7 +299,7 @@ Full phase rules: `.agents/workflows/phased-workflow.md`.
 
 - For navigating/exploring the workspace, invoke the `nx-workspace` skill first - it has patterns for querying projects, targets, and dependencies
 - When running tasks (for example build, lint, test, e2e, etc.), always prefer running the task through `nx` (i.e. `nx run`, `nx run-many`, `nx affected`) instead of using the underlying tooling directly
-- Prefix nx commands with the workspace's package manager (for example `pnpm nx build`, `pnpm nx run`, `pnpm exec nx show project`) - avoids using globally installed CLI
+- Prefix nx commands with the workspace's package manager (for example `bun nx build`, `bun nx run`, `bun x nx show project`) - avoids using globally installed CLI
 - You have access to the Nx MCP server and its tools, use them to help the user
 - For Nx plugin best practices, check `node_modules/@nx/<plugin>/PLUGIN.md`. Not all plugins have this file - proceed without it if unavailable.
 - NEVER guess CLI flags - always check docs or `--help` first when unsure

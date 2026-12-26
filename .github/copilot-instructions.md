@@ -13,22 +13,22 @@ routing, gate conditions, or review lifecycle rules.
   `.agents/workflows`.
 - For review checkpoints, use the shared contract plus the relevant
   tool-native reviewer profile or prompt named by `AGENTS.md`.
-- Use repo review wrappers such as `pnpm review:*` only as directed by
+- Use repo review wrappers such as `bun run review:*` only as directed by
   `AGENTS.md` and its referenced workflows.
 
 ## Repo Memory
 
-If a Copilot environment exposes a compatible memory tool and repo-relative
-`memories/repo/` files exist, load only the relevant files on demand. Treat
-missing memory support or a missing `memories/repo/` directory as non-blocking.
-
-Only write repo memory when the user explicitly asks to record a stable repo
-fact. Keep entries concise and do not duplicate `AGENTS.md` or
-`.agents/references/`.
+- If a Copilot environment exposes a compatible memory tool and repo-relative `memories/repo/` files exist, load only the relevant files on demand. Treat missing memory support or a missing `memories/repo/` directory as non-blocking.
+- Only write repo memory when the user explicitly asks to record a stable repo fact. Keep entries concise and do not duplicate `AGENTS.md` or `.agents/references/`.
 
 ## Boundaries
 
 - Do not recreate `.github/skills` or `.gemini/skills` copies unless a tool
   proves it cannot read `.agents/skills`.
-- Run workspace tasks through `pnpm nx ...` after loading the Nx guidance named
+- Run workspace tasks through `bun nx ...` after loading the Nx guidance named
   by `AGENTS.md`.
+- For Angular, NestJS, Electron, and Tauri tasks, load the matching file under
+  `.agents/references/stack-conventions/` only through the load path in
+  `AGENTS.md`.
+- For browser-verifiable proof requests, follow the proofshot workflow named by
+  `AGENTS.md`.

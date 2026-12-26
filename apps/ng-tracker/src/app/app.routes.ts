@@ -7,6 +7,11 @@ export const APP_ROUTES: Routes = [
       import('./modules/tracker/routes').then((m) => m.TRACKER_ROUTES),
   },
   {
+    path: 'index.html',
+    redirectTo: '',
+    pathMatch: 'full',
+  },
+  {
     path: 'add-task',
     loadChildren: () =>
       import('./modules/add-task/routes').then((m) => m.ADD_TASK_ROUTES),
@@ -15,5 +20,9 @@ export const APP_ROUTES: Routes = [
     path: 'about',
     loadChildren: () =>
       import('./modules/about/routes').then((m) => m.ABOUT_ROUTES),
+  },
+  {
+    path: '**',
+    redirectTo: '',
   },
 ];

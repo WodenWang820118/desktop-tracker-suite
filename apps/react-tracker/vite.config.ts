@@ -1,11 +1,10 @@
 /// <reference types='vitest' />
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
-import { nxCopyAssetsPlugin } from '@nx/vite/plugins/nx-copy-assets.plugin';
+import { nxReadySignal } from '@nx/vite/plugins/nx-ready-signal.plugin';
 import path from 'node:path';
 
-export default defineConfig(() => ({
+export default defineConfig(({ mode }) => ({
   base: './',
   root: path.resolve(__dirname),
   cacheDir: path.resolve(__dirname, '../../node_modules/.vite/react-tracker'),
@@ -13,6 +12,7 @@ export default defineConfig(() => ({
     postcss: path.resolve(__dirname, './postcss.config.mjs'),
   },
   resolve: {
+    tsconfigPaths: true,
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
@@ -20,6 +20,7 @@ export default defineConfig(() => ({
   server: {
     port: 4200,
     host: 'localhost',
+    hmr: mode !== 'production',
     proxy: {
       '/tasks': {
         target: 'http://localhost:3000',
@@ -31,11 +32,7 @@ export default defineConfig(() => ({
     port: 4300,
     host: 'localhost',
   },
-  plugins: [react(), nxViteTsPaths(), nxCopyAssetsPlugin(['*.md'])],
-  // Uncomment this if you are using workers.
-  // worker: {
-  //  plugins: [ nxViteTsPaths() ],
-  // },
+  plugins: [react(), nxReadySignal()],
   build: {
     outDir: '../../dist/react-tracker',
     emptyOutDir: true,
@@ -52,7 +49,7 @@ export default defineConfig(() => ({
     include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     reporters: ['default'],
     coverage: {
-      reportsDirectory: path.resolve(__dirname, '../coverage/react-tracker'),
+      reportsDirectory: path.resolve(__dirname, '../../coverage/react-tracker'),
       provider: 'v8' as const,
     },
   },

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { Task, PaginatedResponse, PaginationQuery } from '@task-domain';
+import type { Task, PaginatedResponse, PaginationQuery } from '@shared';
 import { environment } from '../config/environment';
 
 const viteTaskApiUrl = import.meta.env.VITE_TASK_API_URL as string | undefined;

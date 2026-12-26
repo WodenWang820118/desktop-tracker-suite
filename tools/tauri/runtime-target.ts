@@ -22,7 +22,7 @@ const TARGETS: Record<DesktopTargetProfile, DesktopTargetInfo> = {
     nodeDistributionPath: 'win-x64/node.exe',
     nodeArchiveFileName: null,
     nodeArchiveEntryPath: null,
-    nodeCacheFileName: 'node-v24.11.1-win-x64.exe',
+    nodeCacheFileName: 'node-v26.15.1-win-x64.exe',
   },
   'linux-x64': {
     profile: 'linux-x64',
@@ -30,10 +30,10 @@ const TARGETS: Record<DesktopTargetProfile, DesktopTargetInfo> = {
     hostPlatform: 'linux',
     hostArch: 'x64',
     nodeBinaryName: 'node',
-    nodeDistributionPath: 'node-v24.11.1-linux-x64.tar.gz',
-    nodeArchiveFileName: 'node-v24.11.1-linux-x64.tar.gz',
-    nodeArchiveEntryPath: 'node-v24.11.1-linux-x64/bin/node',
-    nodeCacheFileName: 'node-v24.11.1-linux-x64',
+    nodeDistributionPath: 'node-v26.15.1-linux-x64.tar.gz',
+    nodeArchiveFileName: 'node-v26.15.1-linux-x64.tar.gz',
+    nodeArchiveEntryPath: 'node-v26.15.1-linux-x64/bin/node',
+    nodeCacheFileName: 'node-v26.15.1-linux-x64',
   },
   'darwin-arm64': {
     profile: 'darwin-arm64',
@@ -41,20 +41,21 @@ const TARGETS: Record<DesktopTargetProfile, DesktopTargetInfo> = {
     hostPlatform: 'darwin',
     hostArch: 'arm64',
     nodeBinaryName: 'node',
-    nodeDistributionPath: 'node-v24.11.1-darwin-arm64.tar.gz',
-    nodeArchiveFileName: 'node-v24.11.1-darwin-arm64.tar.gz',
-    nodeArchiveEntryPath: 'node-v24.11.1-darwin-arm64/bin/node',
-    nodeCacheFileName: 'node-v24.11.1-darwin-arm64',
+    nodeDistributionPath: 'node-v26.15.1-darwin-arm64.tar.gz',
+    nodeArchiveFileName: 'node-v26.15.1-darwin-arm64.tar.gz',
+    nodeArchiveEntryPath: 'node-v26.15.1-darwin-arm64/bin/node',
+    nodeCacheFileName: 'node-v26.15.1-darwin-arm64',
   },
 };
 
-const RUST_TARGET_TO_PROFILE: Record<string, DesktopTargetProfile> = Object.values(TARGETS).reduce(
-  (accumulator, target) => {
-    accumulator[target.rustTarget] = target.profile;
-    return accumulator;
-  },
-  {} as Record<string, DesktopTargetProfile>,
-);
+const RUST_TARGET_TO_PROFILE: Record<string, DesktopTargetProfile> =
+  Object.values(TARGETS).reduce(
+    (accumulator, target) => {
+      accumulator[target.rustTarget] = target.profile;
+      return accumulator;
+    },
+    {} as Record<string, DesktopTargetProfile>,
+  );
 
 export function getHostDesktopTargetProfile(
   platform: NodeJS.Platform = process.platform,
@@ -84,7 +85,11 @@ export function resolveDesktopTargetInfo(
   const requestedRustTargetValue = resolveRequestedRustTargetValue(env);
   const requestedRustTarget = parseRustTargetProfile(requestedRustTargetValue);
 
-  if (requestedProfile && requestedRustTarget && requestedProfile !== requestedRustTarget) {
+  if (
+    requestedProfile &&
+    requestedRustTarget &&
+    requestedProfile !== requestedRustTarget
+  ) {
     throw new Error(
       `TAURI_DESKTOP_TARGET (${requestedProfile}) does not match the requested Rust target (${requestedRustTargetValue}).`,
     );

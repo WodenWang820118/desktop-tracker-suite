@@ -6,31 +6,9 @@
   "tags": [],
   "targets": {
     "build": {
-      "executor": "@nx/rspack:rspack",
-      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
-      "options": {
-        "target": "node",
-        "compiler": "swc",
-        "outputPath": "dist/express-backend",
-        "main": "apps/express-backend/src/main.ts",
-        "tsConfig": "apps/express-backend/tsconfig.app.json",
-        "generatePackageJson": true,
-        "rspackConfig": "apps/express-backend/rspack.config.cjs",
-        "outputHashing": "none",
-        "outputFileName": "main.js",
-        "externalDependencies": "all",
-        "typeCheckOptions": false,
-        "assets": ["apps/express-backend/src/assets"]
-      },
       "configurations": {
-        "development": {
-          "mode": "development"
-        },
-        "production": {
-          "mode": "production",
-          "sourceMap": false
-        }
+        "production": {}
       }
     },
     "serve": {
@@ -46,6 +24,12 @@
         "production": {
           "buildTarget": "express-backend:build:production"
         }
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bun lint --no-script apps/express-backend"
       }
     }
   }

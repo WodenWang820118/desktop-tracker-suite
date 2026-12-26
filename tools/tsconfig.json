@@ -10,6 +10,5 @@
     "strict": true,
     "noEmit": true
   },
-  "include": ["./**/*.ts"],
-  "exclude": ["./scripts/**"]
+  "include": ["./**/*.ts"]
 }

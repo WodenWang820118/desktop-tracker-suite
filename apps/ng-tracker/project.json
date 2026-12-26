@@ -93,6 +93,9 @@
       "defaultConfiguration": "development",
       "options": {
         "proxyConfig": "apps/ng-tracker/proxy.conf.json"
+      },
+      "readyWhen": {
+        "signal": true
       }
     },
     "extract-i18n": {
@@ -102,7 +105,10 @@
       }
     },
     "lint": {
-      "executor": "@nx/eslint:lint"
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bun lint --no-script apps/ng-tracker"
+      }
     },
     "test": {
       "executor": "@angular/build:unit-test",
