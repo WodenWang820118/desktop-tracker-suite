@@ -12,9 +12,9 @@
 
     <properties>
         <java.version>25</java.version>
-        <spring.boot.version>4.1.1</spring.boot.version>
+        <spring.boot.version>4.2.1</spring.boot.version>
         <maven.compiler.release>${java.version}</maven.compiler.release>
-        <lombok.version>edge-SNAPSHOT</lombok.version>
+        <lombok.version>1.18.48</lombok.version>
         <sqlite.jdbc.version>3.53.0.0</sqlite.jdbc.version>
         <native.maven.plugin.version>0.11.0</native.maven.plugin.version>
     </properties>
@@ -42,19 +42,5 @@
             </plugins>
         </pluginManagement>
     </build>
-
-    <repositories>
-        <repository>
-            <id>projectlombok.org</id>
-            <url>https://projectlombok.org/edge-releases</url>
-        </repository>
-    </repositories>
-
-    <pluginRepositories>
-        <pluginRepository>
-            <id>projectlombok.org</id>
-            <url>https://projectlombok.org/edge-releases</url>
-        </pluginRepository>
-    </pluginRepositories>
 
 </project>
