@@ -1,11 +1,10 @@
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { ButtonModule } from 'primeng/button';
 import { ThemeService } from '../services/theme.service';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, RouterLinkActive, ButtonModule],
+  imports: [RouterLink, RouterLinkActive],
   template: `
     <header
       class="sticky top-0 z-10 bg-white/95 dark:bg-slate-900/90 backdrop-blur border-b border-gray-200 dark:border-slate-700"
@@ -15,7 +14,9 @@ import { ThemeService } from '../services/theme.service';
           [routerLink]="['/']"
           class="flex items-center gap-2 font-semibold text-gray-800 dark:text-slate-100"
         >
-          <i class="pi pi-check-circle text-blue-600"></i>
+          <svg class="w-6 h-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
           <span>Task Tracker</span>
         </a>
 
@@ -37,21 +38,28 @@ import { ThemeService } from '../services/theme.service';
 
         <div class="flex-1"></div>
 
-        <p-button
-          styleClass="ml-2"
-          [label]="themeLabel()"
-          [icon]="themeIcon()"
-          (onClick)="toggleTheme()"
-          severity="secondary"
-          outlined
-        />
+        <button
+          type="button"
+          class="tracker-btn tracker-btn-secondary ml-2"
+          (click)="toggleTheme()"
+        >
+          @if (theme.mode() === 'dark') {
+            <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+          } @else {
+            <svg class="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          }
+          <span>{{ themeLabel() }}</span>
+        </button>
       </div>
     </header>
   `,
-  styles: [],
 })
 export class HeaderComponent {
-  private readonly theme = inject(ThemeService);
+  readonly theme = inject(ThemeService);
   constructor(private readonly router: Router) {}
 
   hasRoute(route: string) {
@@ -59,11 +67,9 @@ export class HeaderComponent {
   }
 
   themeLabel = computed(() =>
-    this.theme.mode() === 'dark' ? 'Light' : 'Dark'
+    this.theme.mode() === 'dark' ? 'Light' : 'Dark',
   );
-  themeIcon = computed(() =>
-    this.theme.mode() === 'dark' ? 'pi pi-sun' : 'pi pi-moon'
-  );
+
   toggleTheme() {
     this.theme.toggle();
   }

@@ -9,7 +9,7 @@ describe('FooterComponent', () => {
 
     const currentYear = new Date().getFullYear().toString();
     const footerText = screen.getByText((content) =>
-      content.includes('Task Tracker. Built with React and PrimeReact.'),
+      content.includes('Task Tracker. Built with React and Tailwind CSS.'),
     );
 
     expect(footerText.textContent).toContain(currentYear);

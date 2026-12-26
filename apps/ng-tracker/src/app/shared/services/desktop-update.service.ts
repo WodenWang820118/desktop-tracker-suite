@@ -1,6 +1,5 @@
 import { Injectable, inject } from '@angular/core';
 import { check } from '@tauri-apps/plugin-updater';
-import { MessageService } from 'primeng/api';
 import { ConfirmService } from './confirm.service';
 
 const UPDATE_SUMMARY_MAX_LENGTH = 180;
@@ -8,7 +7,6 @@ const UPDATE_SUMMARY_MAX_LENGTH = 180;
 @Injectable({ providedIn: 'root' })
 export class DesktopUpdateService {
   private readonly confirm = inject(ConfirmService);
-  private readonly messageService = inject(MessageService);
   private hasChecked = false;
 
   async checkForUpdatesOnStartup(): Promise<void> {
@@ -33,25 +31,22 @@ export class DesktopUpdateService {
       });
 
       if (!accepted) {
-        this.messageService.add({
-          severity: 'info',
-          summary: 'Update Available',
-          detail: `Desktop Tracker Suite ${update.version} is ready to install when you are.`,
-          life: 5000,
-        });
+        console.info(
+          `[Update] Desktop Tracker Suite ${update.version} is ready to install when you are.`,
+        );
         return;
       }
 
       await update.downloadAndInstall();
 
-      this.messageService.add({
-        severity: 'success',
-        summary: 'Update Installed',
-        detail: 'The update has been installed. Restart Desktop Tracker Suite to finish applying it.',
-        life: 7000,
-      });
+      console.info(
+        '[Update] The update has been installed. Restart Desktop Tracker Suite to finish applying it.',
+      );
     } catch (error) {
-      console.warn('Desktop Tracker Suite could not complete the update check.', error);
+      console.warn(
+        'Desktop Tracker Suite could not complete the update check.',
+        error,
+      );
     }
   }
 }
@@ -60,16 +55,16 @@ function isPackagedTauriRuntime() {
   return typeof window !== 'undefined' && window.location.protocol === 'tauri:';
 }
 
-function buildUpdatePrompt(version: string, releaseNotes: string | null | undefined) {
-  const trimmedNotes = releaseNotes?.trim();
-  if (!trimmedNotes) {
-    return `Desktop Tracker Suite ${version} is available. Download and install it now?`;
+function buildUpdatePrompt(version: string, body?: string): string {
+  const normalizedBody = body?.trim();
+  if (!normalizedBody) {
+    return `Version ${version} is available. Download and install it now?`;
   }
 
-  const summary =
-    trimmedNotes.length > UPDATE_SUMMARY_MAX_LENGTH
-      ? `${trimmedNotes.slice(0, UPDATE_SUMMARY_MAX_LENGTH).trimEnd()}...`
-      : trimmedNotes;
+  const truncatedBody =
+    normalizedBody.length > UPDATE_SUMMARY_MAX_LENGTH
+      ? `${normalizedBody.slice(0, UPDATE_SUMMARY_MAX_LENGTH - 3)}...`
+      : normalizedBody;
 
-  return `Desktop Tracker Suite ${version} is available.\n\nRelease notes: ${summary}\n\nDownload and install it now?`;
+  return `Version ${version} is available.\n\n${truncatedBody}\n\nDownload and install it now?`;
 }

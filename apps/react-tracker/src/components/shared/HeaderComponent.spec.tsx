@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { PrimeReactProvider } from 'primereact/api';
 
 import { HeaderComponent } from './HeaderComponent';
 
@@ -20,11 +19,9 @@ vi.mock('../../hooks/useTheme', () => ({
 
 function renderHeader() {
   return render(
-    <PrimeReactProvider>
-      <MemoryRouter>
-        <HeaderComponent />
-      </MemoryRouter>
-    </PrimeReactProvider>,
+    <MemoryRouter>
+      <HeaderComponent />
+    </MemoryRouter>,
   );
 }
 
@@ -37,12 +34,18 @@ describe('HeaderComponent', () => {
   it('renders the current navigation and dark theme action label', () => {
     renderHeader();
 
-    expect(screen.getByRole('link', { name: 'Task Tracker' }).getAttribute('href')).toBe('/');
-    expect(screen.getByRole('link', { name: 'Home' }).getAttribute('href')).toBe('/');
-    expect(screen.getByRole('link', { name: 'About' }).getAttribute('href')).toBe('/about');
-    expect(screen.getByRole('button', { name: /light/i }).textContent).toContain(
-      'Light',
-    );
+    expect(
+      screen.getByRole('link', { name: 'Task Tracker' }).getAttribute('href'),
+    ).toBe('/');
+    expect(
+      screen.getByRole('link', { name: 'Home' }).getAttribute('href'),
+    ).toBe('/');
+    expect(
+      screen.getByRole('link', { name: 'About' }).getAttribute('href'),
+    ).toBe('/about');
+    expect(
+      screen.getByRole('button', { name: /light/i }).textContent,
+    ).toContain('Light');
   });
 
   it('renders the inverse theme action label when the current theme is light', () => {

@@ -1,4 +1,4 @@
-import { useConfirm as usePrimeConfirm } from 'primevue/useconfirm';
+import { ref } from 'vue';
 
 export interface ConfirmOptions {
   title: string;
@@ -8,24 +8,35 @@ export interface ConfirmOptions {
   severity?: 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast';
 }
 
-export function useConfirmService() {
-  const confirm = usePrimeConfirm();
+interface ActiveConfirm {
+  options: ConfirmOptions;
+  resolve: (value: boolean) => void;
+}
 
+const activeConfirm = ref<ActiveConfirm | null>(null);
+
+export function useConfirmState() {
+  const accept = () => {
+    activeConfirm.value?.resolve(true);
+    activeConfirm.value = null;
+  };
+
+  const reject = () => {
+    activeConfirm.value?.resolve(false);
+    activeConfirm.value = null;
+  };
+
+  return {
+    activeConfirm,
+    accept,
+    reject,
+  };
+}
+
+export function useConfirmService() {
   const showConfirm = (options: ConfirmOptions): Promise<boolean> => {
     return new Promise((resolve) => {
-      confirm.require({
-        message: options.message,
-        header: options.title,
-        icon: 'pi pi-exclamation-triangle',
-        rejectLabel: options.rejectLabel || 'Cancel',
-        acceptLabel: options.acceptLabel || 'Confirm',
-        rejectClass: 'p-button-secondary p-button-outlined',
-        acceptClass: options.severity
-          ? `p-button-${options.severity}`
-          : 'p-button-danger',
-        accept: () => resolve(true),
-        reject: () => resolve(false),
-      });
+      activeConfirm.value = { options, resolve };
     });
   };
 

@@ -8,13 +8,6 @@ export const TAURI_SRC_TAURI_ROOT = join(TAURI_PROJECT_ROOT, 'src-tauri');
 export const TAURI_BINARIES_DIR = join(TAURI_SRC_TAURI_ROOT, 'binaries');
 export const DIST_ROOT = join(WORKSPACE_ROOT, 'dist');
 
-// ---- Legacy (resource-mode) Tauri dist paths ----
-export const TAURI_DIST_ROOT = join(DIST_ROOT, 'tauri-shell');
-export const TAURI_RESOURCE_ROOT = join(TAURI_DIST_ROOT, 'resources');
-export const BACKEND_RUNTIME_DIR = join(TAURI_RESOURCE_ROOT, 'backend-runtime');
-export const NODE_RUNTIME_DIR = join(TAURI_RESOURCE_ROOT, 'nodejs');
-export const TAURI_METADATA_DIR = join(TAURI_RESOURCE_ROOT, 'metadata');
-
 // ---- Nest sidecar dist paths ----
 export const TAURI_NEST_SIDECAR_DIST_ROOT = join(
   DIST_ROOT,
@@ -72,13 +65,13 @@ export const NEST_DIST_DIR = join(DIST_ROOT, 'nest-backend');
 export const EXPRESS_DIST_DIR = join(DIST_ROOT, 'express-backend');
 
 // ---- Named constants ----
-export const NODE_VERSION = '24.11.1';
+export const NODE_VERSION = '26.15.1';
 export const DATABASE_FILE_NAME = 'database.sqlite3';
 export const LEGACY_TAURI_DATABASE_FILE_NAME = 'tasks.sqlite';
 export const SPRING_BACKEND_SIDECAR_NAME = 'spring-backend';
 export const NEST_BACKEND_SIDECAR_NAME = 'nest-backend';
 export const EXPRESS_BACKEND_SIDECAR_NAME = 'express-backend';
-export const PNPM_COMMAND = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
+export const BUN_COMMAND = process.platform === 'win32' ? 'bun.cmd' : 'bun';
 export const DEV_FRONTEND_URL = 'http://127.0.0.1:4200/';
 export const DEV_TASK_API_URL = 'http://localhost:3000/tasks';
 export const PROD_TASK_API_URL = 'http://localhost:5000/tasks';

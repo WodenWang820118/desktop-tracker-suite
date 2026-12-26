@@ -3,7 +3,7 @@ import { RouterView } from 'vue-router';
 import { onMounted } from 'vue';
 import HeaderComponent from '../components/shared/HeaderComponent.vue';
 import FooterComponent from '../components/shared/FooterComponent.vue';
-import ConfirmDialog from 'primevue/confirmdialog';
+import ConfirmDialog from '../components/shared/ConfirmDialog.vue';
 import { useTheme } from '../composables/useTheme';
 
 const { initTheme } = useTheme();

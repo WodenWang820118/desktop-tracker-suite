@@ -1,23 +1,14 @@
 import { Component } from '@angular/core';
-import { Task } from '@task-domain';
+import { Task } from '@shared';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TaskService } from '../../../shared/services/task.service';
 import { v4 as uuidv4 } from 'uuid';
 import { tap } from 'rxjs';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
-import { DatePickerModule } from 'primeng/datepicker';
 
 @Component({
   selector: 'app-task-form',
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    ButtonModule,
-    InputTextModule,
-    DatePickerModule,
-  ],
+  imports: [FormsModule, ReactiveFormsModule],
   template: `
     <div class="px-6 py-8">
       <h2 class="text-2xl font-bold text-gray-800 dark:text-slate-100 mb-6">
@@ -44,8 +35,7 @@ import { DatePickerModule } from 'primeng/datepicker';
             id="text"
             placeholder="Enter task description"
             data-test-id="input-task"
-            pInputText
-            class="w-full"
+            class="tracker-input w-full"
           />
         </div>
 
@@ -57,12 +47,12 @@ import { DatePickerModule } from 'primeng/datepicker';
           >
             Due Date
           </label>
-          <p-datepicker
+          <input
+            type="date"
             formControlName="date"
-            [showIcon]="true"
-            appendTo="body"
-            inputId="date"
-            class="w-full"
+            id="date"
+            data-test-id="input-date"
+            class="tracker-input w-full"
           />
         </div>
 
@@ -87,33 +77,36 @@ import { DatePickerModule } from 'primeng/datepicker';
         </div>
 
         <div class="flex gap-4 pt-4">
-          <p-button
-            class="flex-1"
+          <button
+            type="button"
+            class="tracker-btn tracker-btn-secondary flex-1"
             data-test-id="input-cancel-task"
-            label="Cancel"
             id="cancelButton"
             (click)="cancelAddTask()"
-            severity="secondary"
-            [outlined]="true"
-          />
-          <p-button
-            class="flex-1"
-            data-test-id="input-save-task"
-            label="Save Task"
-            id="submitButton"
+          >
+            Cancel
+          </button>
+          <button
             type="submit"
-            severity="success"
-            icon="pi pi-check"
-          />
+            class="tracker-btn tracker-btn-success flex-1"
+            data-test-id="input-save-task"
+            id="submitButton"
+          >
+            <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            Save Task
+          </button>
         </div>
       </form>
     </div>
   `,
 })
 export class TaskFormComponent {
+  private readonly todayStr = new Date().toISOString().substring(0, 10);
   taskForm = this.fb.group({
     text: [''],
-    date: [new Date()],
+    date: [this.todayStr],
     reminder: [false],
   });
 
@@ -133,10 +126,13 @@ export class TaskFormComponent {
       return;
     }
 
+    const dateVal = this.taskForm.value.date;
+    const dayStr = dateVal ? new Date(dateVal).toISOString() : new Date().toISOString();
+
     const newTask: Task = {
       id: uuidv4(),
       text: this.taskForm.value.text,
-      day: this.taskForm.value.date?.toISOString() ?? '',
+      day: dayStr,
       reminder: this.taskForm.value.reminder || false,
     };
 
